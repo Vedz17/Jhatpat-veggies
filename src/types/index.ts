@@ -47,6 +47,45 @@ export interface Product {
   farmToTable: VideoGuide;
   howToCook: VideoGuide;
   isAvailable: boolean;
+  yieldPercentage: number;
+  rawMandiCostPerKg: number;
+  dailyPrepCapKg: number;
+}
+
+export type AdminModule =
+  | "PURCHASE"
+  | "PACKAGING"
+  | "DELIVERY"
+  | "ANALYTICS"
+  | "RATES_STOCK"
+  | "ACCESS_CONTROL";
+
+export type StaffRolePreset =
+  | "Purchase Manager"
+  | "Packaging Lead"
+  | "Delivery Rider"
+  | "Operations Analyst"
+  | "Custom";
+
+export interface StaffAccess {
+  id: string;
+  name: string;
+  mobile: string;
+  role: StaffRolePreset;
+  pin: string;
+  allowedModules: AdminModule[];
+  status: "ACTIVE" | "REVOKED";
+  tokenVersion: number;
+  createdAt: string;
+  lastActiveAt: string;
+}
+
+export interface SpoilageEntry {
+  id: string;
+  productId: string;
+  productName: string;
+  spoiledKg: number;
+  loggedAt: string;
 }
 
 export interface CartItem {

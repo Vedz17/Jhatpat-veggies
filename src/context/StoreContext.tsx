@@ -29,6 +29,7 @@ import {
   OrderItem,
   PackWeight,
   Product,
+  SpoilageEntry,
   WeeklyPlan,
 } from "@/types";
 
@@ -71,6 +72,26 @@ interface StoreContextValue {
     priceHalfKg: number,
     priceOneKg: number
   ) => void;
+  updateProductAdminMeta: (
+    productId: string,
+    patch: Partial<
+      Pick<
+        Product,
+        | "priceHalfKg"
+        | "priceOneKg"
+        | "rawMandiCostPerKg"
+        | "isAvailable"
+        | "dailyPrepCapKg"
+      >
+    >
+  ) => void;
+  swapOrderProduct: (
+    orderId: string,
+    oldProductId: string,
+    newProductId: string
+  ) => void;
+  spoilageLogs: SpoilageEntry[];
+  logSpoilage: (productId: string, spoiledKg: number) => void;
   cart: CartItem[];
   addToCart: (productId: string, weightKg: PackWeight) => void;
   updateCartQty: (
@@ -162,6 +183,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isOrdersOpen, setIsOrdersOpen] = useState<boolean>(false);
   const [mandiUpdatedAt, setMandiUpdatedAt] = useState<string>("Updated 6:30 AM");
+  const [spoilageLogs, setSpoilageLogs] = useState<SpoilageEntry[]>([
+    {
+      id: "sp-1",
+      productId: "methi-sorted",
+      productName: "Sorted Fenugreek Leaves",
+      spoiledKg: 0.8,
+      loggedAt: "Yesterday 9:30 PM",
+    },
+    {
+      id: "sp-2",
+      productId: "cauliflower-florets",
+      productName: "Cauliflower Florets",
+      spoiledKg: 1.2,
+      loggedAt: "Yesterday 9:30 PM",
+    },
+  ]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
@@ -362,6 +399,72 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         minute: "2-digit",
       })}`
     );
+  };
+
+  const updateProductAdminMeta = (
+    productId: string,
+    patch: Partial<
+      Pick<
+        Product,
+        | "priceHalfKg"
+        | "priceOneKg"
+        | "rawMandiCostPerKg"
+        | "isAvailable"
+        | "dailyPrepCapKg"
+      >
+    >
+  ) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === productId ? { ...p, ...patch } : p))
+    );
+  };
+
+  const swapOrderProduct = (
+    orderId: string,
+    oldProductId: string,
+    newProductId: string
+  ) => {
+    const newProd = products.find((p) => p.id === newProductId);
+    if (!newProd) return;
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== orderId) return o;
+        return {
+          ...o,
+          items: o.items.map((item) =>
+            item.productId === oldProductId
+              ? {
+                  ...item,
+                  productId: newProd.id,
+                  productName: newProd.name,
+                  marathiName: newProd.marathiName,
+                  category: newProd.category,
+                }
+              : item
+          ),
+        };
+      })
+    );
+    showToast(`Swapped item to ${newProd.name}`);
+  };
+
+  const logSpoilage = (productId: string, spoiledKg: number) => {
+    const prod = products.find((p) => p.id === productId);
+    if (!prod || spoiledKg <= 0) return;
+    setSpoilageLogs((prev) => [
+      {
+        id: `sp-${Date.now()}`,
+        productId: prod.id,
+        productName: prod.name,
+        spoiledKg: Number(spoiledKg.toFixed(2)),
+        loggedAt: new Date().toLocaleTimeString("en-IN", {
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+      },
+      ...prev,
+    ]);
+    showToast(`Logged ${spoiledKg} kg spoilage for ${prod.name}`);
   };
 
   const addToCart = (productId: string, weightKg: PackWeight) => {
@@ -803,6 +906,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         logout,
         products,
         updateProductPrices,
+        updateProductAdminMeta,
+        swapOrderProduct,
+        spoilageLogs,
+        logSpoilage,
         cart,
         addToCart,
         updateCartQty,

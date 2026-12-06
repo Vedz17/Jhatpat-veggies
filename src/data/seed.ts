@@ -34,6 +34,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh sorted fenugreek leaves Methi निवडलेली मेथी stem-removed and triple RO-washed for daily Indian cooking - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Nashik Polyhouse Methi",
       duration: "0:48",
@@ -73,6 +76,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh sorted dill leaves Shepu निवडलेला शेपू washed grit-free and ready for Maharashtrian shepu bhaji - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Grit-Free Shepu Sorting",
       duration: "0:42",
@@ -111,6 +117,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh chopped okra bhindi चिरलेली भेंडी washed, dry-wiped and cut into even pieces for daily cooking - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Dry-Prepped Crisp Bhindi",
       duration: "0:51",
@@ -148,6 +157,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh cut cluster beans Gawar निवडलेली व चिरलेली गवार de-stringed and trimmed for gawarachi bhaji - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Hand-Snapped Gawar",
       duration: "0:46",
@@ -185,6 +197,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh cauliflower florets Flower निवडलेला फ्लॉवर cleaned and separated into even pieces for aloo gobhi and curries - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Salt-Rinsed Florets",
       duration: "0:44",
@@ -222,6 +237,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Maharashtrian Stuffed Okra Kit Bharli Bhendi भरली भेंडी pre-stuffed with roasted peanut coconut goda masala ready to cook - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Hand-Stuffed Bharli Bhendi",
       duration: "0:55",
@@ -259,6 +277,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Maharashtrian Stuffed Baby Brinjal Kit Bharli Vangi भरली वांगी stuffed with coconut sesame peanut kala masala ready to cook - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Authentic Maharashtrian Bharli Vangi",
       duration: "0:58",
@@ -296,6 +317,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fire-roasted brinjal mash prep Vanga Bharit वांग्याचे भरीत peeled and coarsely mashed smoky baingan bharta ready for tadka - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Open-Flame Roasted Bharit",
       duration: "0:52",
@@ -333,6 +357,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh Pav Bhaji vegetable cut mix पावभाजी कट भाज्या diced potato cauliflower peas capsicum and beetroot ready to boil - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Balanced 5-Veg Pav Bhaji Mix",
       duration: "0:47",
@@ -370,6 +397,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     imageAlt:
       "Fresh Sambar and Dal vegetable cut mix सांबार कट भाज्या drumstick red pumpkin brinjal and shallots - Zatpat Veggies Navi Mumbai",
     isAvailable: true,
+    yieldPercentage: 60,
+    rawMandiCostPerKg: 38,
+    dailyPrepCapKg: 25,
     farmToTable: {
       title: "Farm to Table — Authentic Sambar Trio + Shallots",
       duration: "0:50",

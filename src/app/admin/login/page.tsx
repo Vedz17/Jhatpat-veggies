@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, ShieldCheck } from "lucide-react";
+import React, { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AlertTriangle, ArrowRight, Lock, ShieldCheck } from "lucide-react";
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const revokedBanner = searchParams.get("reason") === "revoked";
+
   const [adminId, setAdminId] = useState("");
   const [adminPin, setAdminPin] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -43,26 +46,41 @@ export default function AdminLoginPage() {
             <ShieldCheck className="h-5 w-5 text-[#F59E0B]" />
             <div>
               <h1 className="font-display text-base font-semibold">
-                Zatpat Ops Portal
+                Zatpat Ops Command
               </h1>
               <p className="text-[11px] text-[#FBFBF9]/75">
-                Purchase, Packaging &amp; Delivery Team Access
+                Owner &amp; Authorized Staff Access
               </p>
             </div>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {revokedBanner && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+              <div>
+                <strong className="font-semibold">
+                  Access Revoked by Admin
+                </strong>
+                <p className="text-[11px] text-red-700 mt-0.5">
+                  Your staff session was terminated. Contact the Store Owner to
+                  restore access.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-[#141815]">
-              Admin ID
+              Owner ID or Registered Staff Mobile
             </label>
             <input
               type="text"
               required
               value={adminId}
               onChange={(e) => setAdminId(e.target.value)}
-              placeholder="Enter Admin ID"
+              placeholder="e.g. admin or 9820112233"
               className="w-full rounded-lg border border-[#E7E5E0] bg-[#FBFBF9] px-3 py-2.5 text-xs text-[#141815] focus:border-[#143628] focus:outline-none"
               autoFocus
             />
@@ -70,7 +88,7 @@ export default function AdminLoginPage() {
 
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-[#141815]">
-              Security PIN
+              Assigned PIN
             </label>
             <input
               type="password"
@@ -98,12 +116,33 @@ export default function AdminLoginPage() {
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
 
-          <p className="text-center text-[11px] text-[#5C635E]">
-            Default local credentials: <code className="font-tabular">admin</code> /{" "}
-            <code className="font-tabular">2026</code>
-          </p>
+          <div className="rounded-lg border border-[#E7E5E0] bg-[#FBFBF9] p-2.5 text-[11px] text-[#5C635E] space-y-1">
+            <div>
+              Owner: <code className="font-tabular text-[#141815]">admin</code>{" "}
+              / PIN <code className="font-tabular text-[#141815]">2026</code>
+            </div>
+            <div>
+              Sample Staff:{" "}
+              <code className="font-tabular text-[#141815]">9820112233</code> /
+              PIN <code className="font-tabular text-[#141815]">4455</code>
+            </div>
+          </div>
         </form>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[#FBFBF9] text-xs text-[#5C635E]">
+          Loading Ops Login...
+        </div>
+      }
+    >
+      <AdminLoginForm />
+    </Suspense>
   );
 }
