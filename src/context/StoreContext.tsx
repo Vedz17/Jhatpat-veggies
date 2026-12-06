@@ -417,6 +417,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, ...patch } : p))
     );
+    if (patch.priceHalfKg !== undefined || patch.priceOneKg !== undefined) {
+      const now = new Date();
+      setMandiUpdatedAt(
+        `Updated ${now.toLocaleTimeString("en-IN", {
+          hour: "numeric",
+          minute: "2-digit",
+        })}`
+      );
+    }
   };
 
   const swapOrderProduct = (
