@@ -1,69 +1,184 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, Search, X } from "lucide-react";
+import { useStore } from "@/context/StoreContext";
+import { Product, ProductCategory } from "@/types";
+import { cn } from "@/lib/utils";
+import { Navbar } from "@/components/Navbar";
+import { HeroStrip } from "@/components/HeroStrip";
+import { ProductCard } from "@/components/ProductCard";
+import { VideoModal } from "@/components/VideoModal";
+import { CartDrawer } from "@/components/CartDrawer";
+import { OrdersDrawer } from "@/components/OrdersDrawer";
+
+type CategoryTab = "ALL" | ProductCategory;
+
+export default function StorefrontPage() {
+  const { products } = useStore();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<CategoryTab>("ALL");
+  const [videoState, setVideoState] = useState<{
+    product: Product | null;
+    mode: "FARM_TO_TABLE" | "HOW_TO_COOK" | null;
+  }>({ product: null, mode: null });
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      const matchesTab = activeTab === "ALL" || p.category === activeTab;
+      if (!matchesTab) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.marathiName.toLowerCase().includes(q) ||
+        p.marathiTranslit.toLowerCase().includes(q) ||
+        p.prepSpec.toLowerCase().includes(q)
+      );
+    });
+  }, [products, searchQuery, activeTab]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="min-h-screen flex flex-col bg-[#FBFBF9]">
+      <Navbar />
+      <HeroStrip />
+
+      {/* Sticky Filter & Search Bar */}
+      <div className="sticky top-16 z-30 border-b border-[#E7E5E0] bg-[#FBFBF9]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          {/* Left: Minimal Search */}
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5C635E]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search bhindi, methi, bharli vangi..."
+              className="transition-editorial h-9 w-full rounded-md border border-[#E7E5E0] bg-[#FFFFFF] pl-9 pr-8 text-xs text-[#141815] placeholder:text-[#5C635E]/75 focus:border-[#1B4332] focus:outline-none"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5C635E] hover:text-[#141815]"
+                aria-label="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Right: Segmented Filter Tabs */}
+          <div className="flex items-center gap-1 overflow-x-auto rounded-md border border-[#E7E5E0] bg-[#F3F2EE] p-0.5">
+            {(
+              [
+                { id: "ALL", label: "All Products" },
+                { id: "CHOPPED_SORTED", label: "Chopped, Cut & Sorted" },
+                { id: "READY_TO_COOK", label: "Ready to Cook" },
+              ] as { id: CategoryTab; label: string }[]
+            ).map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "transition-editorial shrink-0 rounded-[5px] px-3 py-1.5 text-xs font-medium",
+                    active
+                      ? "bg-[#1B4332] text-[#FFFFFF]"
+                      : "text-[#5C635E] hover:text-[#141815]"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </div>
+
+      {/* Main Product Grid */}
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-xs text-[#5C635E]">
+            Showing{" "}
+            <span className="font-tabular font-medium text-[#141815]">
+              {filteredProducts.length}
+            </span>{" "}
+            morning-prepped items
+          </p>
+          <Link
+            href="/planner"
+            className="transition-editorial inline-flex items-center gap-1.5 text-xs font-medium text-[#1B4332] hover:underline"
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+            <span>Save 15% with 7-Day Weekly Planner</span>
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+
+        {filteredProducts.length === 0 ? (
+          <div className="rounded-lg border border-[#E7E5E0] bg-[#FFFFFF] py-16 text-center space-y-2">
+            <p className="font-display text-sm font-medium text-[#141815]">
+              No matching vegetables found
+            </p>
+            <p className="text-xs text-[#5C635E]">
+              Try clearing your search or switching back to All Products.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setActiveTab("ALL");
+              }}
+              className="mt-2 rounded-md border border-[#E7E5E0] bg-[#F3F2EE] px-3.5 py-1.5 text-xs font-medium text-[#141815]"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onOpenVideo={(p, mode) =>
+                  setVideoState({ product: p, mode })
+                }
+              />
+            ))}
+          </div>
+        )}
       </main>
+
+      {/* Editorial Footer */}
+      <footer className="border-t border-[#E7E5E0] bg-[#FFFFFF] py-6">
+        <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 text-xs text-[#5C635E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2">
+            <span className="font-display font-semibold text-[#141815]">
+              Zatpat Veggies
+            </span>
+            <span>•</span>
+            <span>Hyperlocal Morning-Prepped Produce</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link href="/planner" className="hover:text-[#141815]">
+              Weekly Meal Planner
+            </Link>
+            <span>WhatsApp Support: +91 84467 66766</span>
+          </div>
+        </div>
+      </footer>
+
+      <VideoModal
+        product={videoState.product}
+        mode={videoState.mode}
+        onClose={() => setVideoState({ product: null, mode: null })}
+      />
+      <CartDrawer />
+      <OrdersDrawer />
     </div>
   );
 }
